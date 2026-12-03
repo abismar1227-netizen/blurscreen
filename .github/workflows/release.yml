@@ -1,5 +1,8 @@
-# 정식 배포: v로 시작하는 태그(예: v0.6.0)를 푸시하면 macOS/Windows 배포판을 빌드해
-# GitHub Releases에 올린다. SignPath 설정이 있으면 Windows exe를 서명한 뒤 올린다.
+# 정식 배포: macOS/Windows 배포판을 빌드해 GitHub Releases에 올린다.
+# SignPath 설정이 있으면 Windows exe를 서명한 뒤 올린다.
+# 실행 방법 (둘 중 하나):
+#   - GitHub 웹: Actions → release → Run workflow (main 선택) → 태그 v<Cargo.toml version> 자동 생성
+#   - 태그 푸시: git tag v0.6.0 && git push origin v0.6.0
 #
 # SignPath 승인 후 저장소 Settings → Secrets and variables → Actions 에 등록할 값:
 #   Variables: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
@@ -11,6 +14,7 @@ name: release
 on:
   push:
     tags: [ 'v*' ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,15 +22,21 @@ permissions:
 jobs:
   check-version:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
-      - name: Tag must match Cargo.toml version
+      - name: Decide release tag (must match Cargo.toml version)
+        id: tag
         run: |
           ver=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -n1)
-          if [ "v$ver" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::태그(${GITHUB_REF_NAME})와 Cargo.toml version(v$ver)이 다릅니다."
+          tag="v$ver"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$tag" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::태그(${GITHUB_REF_NAME})와 Cargo.toml version($tag)이 다릅니다."
             exit 1
           fi
+          echo "릴리스 태그: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   mac:
     needs: check-version
@@ -121,7 +131,7 @@ jobs:
           path: BlurScreen-windows.zip
 
   publish:
-    needs: [ mac, windows ]
+    needs: [ check-version, mac, windows ]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -134,9 +144,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SIGNED: ${{ needs.windows.outputs.signed }}
+          TAG: ${{ needs.check-version.outputs.tag }}
         run: |
           {
-            echo "BlurScreen ${GITHUB_REF_NAME}"
+            echo "BlurScreen ${TAG}"
             echo
             echo "Shows a blurred live copy of your screen in its own window, so you can share only that window in Discord without exposing your real screen."
             echo
@@ -149,7 +160,7 @@ jobs:
               echo "The Windows executable in this release is not code-signed yet."
             fi
             echo
-            echo "[Code signing policy](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CODE_SIGNING.md) · [Privacy](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CODE_SIGNING.md#privacy-policy) · [License: MIT](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/LICENSE)"
+            echo "[Code signing policy](https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/CODE_SIGNING.md) · [Privacy](https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/CODE_SIGNING.md#privacy-policy) · [License: MIT](https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/LICENSE)"
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" BlurScreen-windows.zip BlurScreen-mac.zip \
-            --repo "$GITHUB_REPOSITORY" --title "BlurScreen ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag
+          gh release create "$TAG" BlurScreen-windows.zip BlurScreen-mac.zip \
+            --repo "$GITHUB_REPOSITORY" --title "BlurScreen ${TAG}" --notes-file notes.md --target "$GITHUB_SHA"

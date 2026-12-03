@@ -31,16 +31,21 @@ Windows용 `BlurScreen.exe`는 SignPath Foundation 오픈소스 프로그램을 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 자세한 내용과 개인정보 처리 방침은 [CODE_SIGNING.md](CODE_SIGNING.md)를 보세요.
 
-## 정식 배포판 만들기 (태그 → Releases, 자동)
+## 정식 배포판 만들기 (Releases, 자동)
 
-`v0.6.0`처럼 `v`로 시작하는 태그를 푸시하면 `.github/workflows/release.yml`이
-macOS/Windows 배포판을 빌드해 Releases 페이지에 올립니다.
-태그 이름은 `Cargo.toml`의 `version`과 같아야 합니다 (다르면 빌드가 멈춥니다).
+**방법 1 — GitHub 웹에서 버튼으로:** 저장소 **Actions** 탭 → 왼쪽 **release** →
+오른쪽 **Run workflow** → 브랜치 `main` 그대로 → 초록색 **Run workflow**.
+`Cargo.toml`의 `version`으로 `v0.6.0` 같은 태그가 자동으로 만들어지고,
+macOS/Windows 배포판이 Releases 페이지에 올라갑니다.
+
+**방법 2 — 태그 푸시:** 태그 이름은 `Cargo.toml`의 `version`과 같아야 합니다 (다르면 빌드가 멈춥니다).
 
 ```bash
 git tag v0.6.0
 git push origin v0.6.0
 ```
+
+같은 버전으로 두 번 배포할 수는 없으니, 새로 배포할 때는 먼저 `Cargo.toml`의 `version`을 올리세요.
 
 SignPath 설정(저장소 변수 `SIGNPATH_ORGANIZATION_ID` 등)이 들어가 있으면 Windows exe는
 서명 요청을 거쳐 서명된 상태로 올라갑니다. 서명 요청은 SignPath 웹에서 직접 승인해야 진행됩니다.
