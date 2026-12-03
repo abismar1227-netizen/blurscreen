@@ -1,0 +1,5 @@
+# Windows 실행 파일이 VCRUNTIME140.dll 없이도 돌도록 C 런타임을 정적으로 넣는다.
+# (Visual C++ 재배포 패키지가 없는 PC에서 "VCRUNTIME140.dll이 없습니다" 오류 방지,
+#  배포 파일을 BlurScreen.exe 하나로 유지 → 코드 서명 대상도 하나)
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

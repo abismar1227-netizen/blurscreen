@@ -3,6 +3,8 @@ name = "blurscreen"
 version = "0.6.0"
 edition = "2021"
 description = "Privacy blur window for screen sharing (Discord etc.)"
+license = "MIT"
+repository = "https://github.com/abismar1227-netizen/blurscreen"
 
 [dependencies]
 chrono = { version = "0.4.44", default-features = false, features = ["clock"] }

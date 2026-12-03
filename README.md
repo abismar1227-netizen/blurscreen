@@ -1,5 +1,12 @@
 # Blur Screen — 화면공유용 블러 창
 
+> **BlurScreen** shows a heavily blurred live copy of your screen in its own window.
+> Share only that window in Discord (or any screen-sharing app) and viewers see the blur,
+> never your real screen. Runs on Windows 10 1903+ and macOS 12.3+. Free and open source (MIT).
+>
+> **Download:** [GitHub Releases](https://github.com/abismar1227-netizen/blurscreen/releases)
+> · **[Code signing policy](CODE_SIGNING.md)** · **License:** [MIT](LICENSE)
+
 현재 화면을 강하게 블러 처리한 모습을 창 하나로 보여주는 프로그램입니다.
 디스코드 화면공유에서 **이 창만** 공유하면, 상대에게는 블러된 화면만 보이고
 실제 화면(원고)은 절대 전송되지 않습니다.
@@ -12,7 +19,33 @@
 - 화면 변화가 없어도 2초마다 화면을 다시 내보내 공유 쪽 연결을 유지
 - 동작 기록(로그)으로 공유가 끊긴 시각의 앱 상태를 확인 가능 (화면 내용은 기록하지 않음)
 
-## 배포판 만들기 (GitHub Actions — 자동)
+## 내려받기
+
+[Releases](https://github.com/abismar1227-netizen/blurscreen/releases) 페이지에서
+`BlurScreen-windows.zip` 또는 `BlurScreen-mac.zip`을 받으세요.
+
+### Code signing policy
+
+Windows용 `BlurScreen.exe`는 SignPath Foundation 오픈소스 프로그램을 통해 서명할 예정입니다
+(심사 통과 전까지는 서명되지 않은 상태로 배포).
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+자세한 내용과 개인정보 처리 방침은 [CODE_SIGNING.md](CODE_SIGNING.md)를 보세요.
+
+## 정식 배포판 만들기 (태그 → Releases, 자동)
+
+`v0.6.0`처럼 `v`로 시작하는 태그를 푸시하면 `.github/workflows/release.yml`이
+macOS/Windows 배포판을 빌드해 Releases 페이지에 올립니다.
+태그 이름은 `Cargo.toml`의 `version`과 같아야 합니다 (다르면 빌드가 멈춥니다).
+
+```bash
+git tag v0.6.0
+git push origin v0.6.0
+```
+
+SignPath 설정(저장소 변수 `SIGNPATH_ORGANIZATION_ID` 등)이 들어가 있으면 Windows exe는
+서명 요청을 거쳐 서명된 상태로 올라갑니다. 서명 요청은 SignPath 웹에서 직접 승인해야 진행됩니다.
+
+## 테스트 빌드 (GitHub Actions — 자동)
 
 이 저장소에 `.github/workflows/build.yml` 이 있으면, 커밋할 때마다 클라우드에서
 macOS/Windows 배포판이 자동으로 빌드됩니다.
@@ -113,3 +146,7 @@ bash packaging/make_app.sh     # 배포용 BlurScreen.app 생성 (dist/ 폴더)
 
 - macOS 12.3 이상 / Windows 10 버전 1903 이상
 - 직접 빌드 시: Rust 툴체인(`cargo`)
+
+## 라이선스
+
+[MIT License](LICENSE). 보호 화면의 한글 문구 마스크는 Noto Sans CJK KR(SIL Open Font License 1.1)로 그렸습니다.
